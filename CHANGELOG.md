@@ -7,6 +7,44 @@
 > ещё движется, и подъём до `1.0` был бы обещанием, которого система пока не
 > даёт. С `1.0` правило станет обычным SemVer.
 
+## [0.4.0] — 2026-12-10
+
+### Изменено
+
+- **Плагин переписан под OpenCode.** Это отдельный форк
+  `docsys-opencode`; клодовская версия остаётся в
+  [docsys](https://github.com/simbioz-team/docsys).
+- Упаковка: `package.json` + `src/server.ts` вместо `.claude-plugin/plugin.json`
+  и маркетплейса. Установка — `opencode plugin add
+  github:simbioz-team/docsys-opencode`.
+- Конфиг переехал в `.opencode/doc-config.json`; baseline ссылок и настройки
+  свежести — в `.opencode/`.
+- Команды `/doc-*` регистрируются плагином из `commands/`; в проекте больше нет
+  `.claude/commands/`.
+- Хук — `ctx.tool.hook("execute.after")` на `edit | write | patch`. Корень
+  берётся из каталога сессии, поэтому worktree пересобирает реестры у себя.
+- Скил `doc-system` регистрируется через `ctx.skill.transform`.
+- Путь к плагину для `check.sh` — `DOCSYS_HOME`; `/doc-init` пишет локальный
+  `.opencode/docsys-home` для запусков вне OpenCode.
+- `doc-init` переписан: проверяет `opencode.jsonc`, добавляет запись плагина,
+  подключает гейт к `.opencode/check.sh`, обновляет `AGENTS.md`.
+- CI проверяет `npx tsc --noEmit`, Python-тесты и синтаксис; версия — из
+  `package.json`.
+
+### Ломающее
+
+- Пути `.claude` больше не поддерживаются. Проекту нужно перенести конфиг и
+  baseline, убрать старые команды и запустить `/doc-init` заново.
+- Убраны `disable-model-invocation` и клодовский синтаксис `!` в командах.
+
+### Миграция
+
+1. Перенести `.claude/doc-config.json` → `.opencode/doc-config.json`,
+   `.claude/doc-links-baseline.json` → `.opencode/doc-links-baseline.json`.
+2. Удалить `.claude/commands/`.
+3. Добавить плагин в `opencode.jsonc`.
+4. Запустить `/doc-init`, затем `/doc-validate`.
+
 ## [0.3.2] — 2026-11-12
 
 ### Исправлено

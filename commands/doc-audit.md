@@ -1,6 +1,5 @@
 ---
 description: Разобрать один документ на качество — не формат, а содержание
-disable-model-invocation: true
 ---
 
 Разбери документ: `$ARGUMENTS`.

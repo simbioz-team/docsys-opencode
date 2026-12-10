@@ -1,6 +1,5 @@
 ---
 description: Изменить документ и привести его метаданные в порядок
-disable-model-invocation: true
 ---
 
 Обнови документ. Аргумент: путь или часть названия.
@@ -35,7 +34,7 @@ frontmatter. Это проверяется скриптом, расхожден�
 ## Шаг 5. Реестры
 
 ```bash
-python3 "${CLAUDE_PLUGIN_ROOT}/scripts/rebuild_registries.py"
+python3 "${DOCSYS_HOME}/scripts/rebuild_registries.py"
 ```
 
 ## Итог

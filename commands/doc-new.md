@@ -1,13 +1,12 @@
 ---
 description: Создать документ из шаблона и зарегистрировать его в реестрах
-disable-model-invocation: true
 ---
 
 Создай новый документ. Аргументы: `тип [название]`.
 
 ## Шаг 1. Конфиг и тип
 
-Прочитай `.claude/doc-config.json`. Нет файла — скажи запустить `/doc-init`
+Прочитай `.opencode/doc-config.json`. Нет файла — скажи запустить `/doc-init`
 и остановись.
 
 Тип должен совпасть с одним из `types[].name`. Не совпал или не указан — выведи
@@ -44,7 +43,7 @@ disable-model-invocation: true
 
 ## Шаг 4. Frontmatter
 
-Заполни из шаблона `${CLAUDE_PLUGIN_ROOT}/templates/<template>`:
+Заполни из шаблона `${DOCSYS_HOME}/templates/<template>`:
 
 ```yaml
 title: <название>
@@ -65,7 +64,7 @@ summary: <1-3 предложения: о чём документ и какое �
 ## Шаг 5. Реестры
 
 ```bash
-python3 "${CLAUDE_PLUGIN_ROOT}/scripts/rebuild_registries.py"
+python3 "${DOCSYS_HOME}/scripts/rebuild_registries.py"
 ```
 
 Руками реестры не правь: скрипт перестроит и затрёт правку.

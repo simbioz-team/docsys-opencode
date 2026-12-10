@@ -16,7 +16,7 @@ import time
 import unittest
 
 HERE = pathlib.Path(__file__).resolve().parent
-SCRIPTS = HERE.parent / "plugins" / "docsys" / "scripts"
+SCRIPTS = HERE.parent / "scripts"
 sys.path.insert(0, str(HERE))
 sys.path.insert(0, str(SCRIPTS))
 
@@ -100,7 +100,7 @@ class PublishTest(unittest.TestCase):
     def setUp(self) -> None:
         self.tmp = tempfile.TemporaryDirectory()
         self.repo = pathlib.Path(self.tmp.name) / "repo"
-        (self.repo / ".claude").mkdir(parents=True)
+        (self.repo / ".opencode").mkdir(parents=True)
         git(self.repo, "init", "-q")
         for rel, text in DOCS.items():
             p = self.repo / rel
@@ -127,7 +127,7 @@ class PublishTest(unittest.TestCase):
         cfg = dict(CONFIG)
         cfg["publish"] = {"provider": "gdrive", "folder_id": self.drive.root,
                           "exclude": ["docs/journal/**"], **publish}
-        (self.repo / ".claude/doc-config.json").write_text(
+        (self.repo / ".opencode/doc-config.json").write_text(
             json.dumps(cfg, ensure_ascii=False), encoding="utf-8")
 
     def run_pub(self, *args: str, expect: int = 0) -> str:
@@ -265,7 +265,7 @@ class PublishTest(unittest.TestCase):
 
     def test_not_configured_is_silent(self):
         cfg = dict(CONFIG)
-        (self.repo / ".claude/doc-config.json").write_text(json.dumps(cfg), encoding="utf-8")
+        (self.repo / ".opencode/doc-config.json").write_text(json.dumps(cfg), encoding="utf-8")
         out = self.run_pub()
         self.assertIn("не настроена", out)
         self.assertEqual(self.drive.state.writes, [])
@@ -288,7 +288,7 @@ class PublishTest(unittest.TestCase):
     def hook(self, rel: str) -> str:
         payload = json.dumps({"tool_input": {"file_path": str(self.repo / rel)},
                               "cwd": str(self.repo)})
-        env = dict(self.env, CLAUDE_PLUGIN_ROOT=str(SCRIPTS.parent))
+        env = dict(self.env, DOCSYS_HOME=str(SCRIPTS.parent))
         r = subprocess.run(["bash", str(SCRIPTS / "on-doc-edit.sh")], input=payload,
                            env=env, capture_output=True, text=True)
         self.assertEqual(r.returncode, 0, r.stderr)
@@ -313,7 +313,7 @@ class PublishTest(unittest.TestCase):
     def test_hook_ignores_plan_and_unconfigured(self):
         self.hook("specs/001-a/plan.md")
         cfg = dict(CONFIG)
-        (self.repo / ".claude/doc-config.json").write_text(json.dumps(cfg), encoding="utf-8")
+        (self.repo / ".opencode/doc-config.json").write_text(json.dumps(cfg), encoding="utf-8")
         self.hook("docs/architecture/note.md")
         time.sleep(1.5)
         self.assertEqual(self.drive.state.writes, [])

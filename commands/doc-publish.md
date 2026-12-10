@@ -1,6 +1,5 @@
 ---
 description: Выгрузить документы в Google Drive — для тех, у кого нет доступа к репозиторию
-disable-model-invocation: true
 ---
 
 Выгрузи документацию в Google Drive. Аргументы: `$ARGUMENTS` — пусто, `--dry-run`,
@@ -12,13 +11,13 @@ disable-model-invocation: true
 
 ## Шаг 1. Настроено ли
 
-Прочитай `.claude/doc-config.json`. Нет раздела `publish` — скажи, что выгрузка
+Прочитай `.opencode/doc-config.json`. Нет раздела `publish` — скажи, что выгрузка
 не настроена, покажи раздел «Настройка» ниже и остановись.
 
 ## Шаг 2. Прогон
 
 ```bash
-python3 "${CLAUDE_PLUGIN_ROOT}/scripts/publish.py" $ARGUMENTS
+python3 "${DOCSYS_HOME}/scripts/publish.py" $ARGUMENTS
 ```
 
 | Аргумент | Что делает |
@@ -32,7 +31,7 @@ python3 "${CLAUDE_PLUGIN_ROOT}/scripts/publish.py" $ARGUMENTS
 пытайся войти сам: вход идёт через браузер. Предложи пользователю набрать:
 
 ```
-! python3 "${CLAUDE_PLUGIN_ROOT}/scripts/publish.py" auth --client-id <ID> --client-secret <SECRET>
+python3 "${DOCSYS_HOME}/scripts/publish.py" auth --client-id <ID> --client-secret <SECRET>
 ```
 
 ## Шаг 3. Итог
@@ -67,7 +66,7 @@ python3 "${CLAUDE_PLUGIN_ROOT}/scripts/publish.py" $ARGUMENTS
      скажет «войдите заново» — повторите `auth`. Чтобы снять ограничение,
      нужен домен (подойдёт сайт на GitHub Pages, подтверждённый в Search
      Console) и публикация приложения.
-3. **Конфиг проекта**, `.claude/doc-config.json`:
+3. **Конфиг проекта**, `.opencode/doc-config.json`:
 
    ```json
    "publish": {

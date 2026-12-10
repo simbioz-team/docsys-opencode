@@ -24,7 +24,7 @@
 — документы (`extra_roots: [{"glob": "specs/*/spec.md"}]`), ссылки в `specs/` проверяются
 как любые другие: и на `spec.md`, и на `plan.md`/`tasks.md` рядом (последние — как файлы).
 
-Храповик: `.claude/doc-links-baseline.json` — известные нарушения не блокируют
+Храповик: `.opencode/doc-links-baseline.json` — известные нарушения не блокируют
 работу, но множество может только сокращаться. Новая битая ссылка — ошибка.
 
 Escape hatch (на строке ссылки или предыдущей):
@@ -55,11 +55,11 @@ import docs_lib as _docs_lib
 
 # Корень проекта НЕ выводится из места скрипта: внутри плагина он лежит вне
 # проверяемого репозитория. Ищем вверх от текущей директории по .git или
-# .claude/doc-config.json.
+# .opencode/doc-config.json.
 ROOT = _docs_lib.find_root()
 CFG = _docs_lib.load_config(ROOT)
 DOCS_DIR = CFG["docs_dir"].rstrip("/")
-BASELINE_REL = ".claude/doc-links-baseline.json"
+BASELINE_REL = ".opencode/doc-links-baseline.json"
 
 # Ссылка вида [текст](путь) или [текст](путь#якорь). Пробелы внутри пути не поддержаны
 # намеренно: в репозитории их нет, а разбор <…> усложнил бы выражение без пользы.
@@ -125,7 +125,7 @@ def sources(root: pathlib.Path = ROOT) -> list[pathlib.Path]:
     for p in candidates:
         if _skip(p):
             continue
-        # AGENTS.md в корне — симлинк на CLAUDE.md; разбирать один и тот же текст дважды
+        # AGENTS.md в корне может быть симлинком на другой файл; разбирать один и тот же текст дважды
         # незачем, а нарушение из него было бы приписано не тому файлу.
         real = p.resolve()
         if real in seen:

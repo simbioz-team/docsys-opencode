@@ -13,7 +13,7 @@ import pathlib
 import re
 from typing import Any
 
-CONFIG_REL = ".claude/doc-config.json"
+CONFIG_REL = ".opencode/doc-config.json"
 
 FRONTMATTER = re.compile(r"\A---\r?\n(.*?)\r?\n---\r?\n", re.S)
 SCALAR = re.compile(r"^([A-Za-z_][A-Za-z0-9_]*):[ \t]*(.*)$")

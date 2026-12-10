@@ -1,6 +1,5 @@
 ---
 description: Найти документы по теме, не читая их целиком
-disable-model-invocation: true
 ---
 
 Найди документы по запросу: `$ARGUMENTS`.

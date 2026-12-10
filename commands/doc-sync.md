@@ -1,6 +1,5 @@
 ---
 description: Пересобрать реестры и показать, что изменилось в документах
-disable-model-invocation: true
 ---
 
 Синхронизируй реестры с документами.
@@ -8,7 +7,7 @@ disable-model-invocation: true
 ## Шаг 1. Что разошлось
 
 ```bash
-python3 "${CLAUDE_PLUGIN_ROOT}/scripts/rebuild_registries.py" --check
+python3 "${DOCSYS_HOME}/scripts/rebuild_registries.py" --check
 ```
 
 Код 0 — реестры актуальны, скажи об этом и остановись.
@@ -16,7 +15,7 @@ python3 "${CLAUDE_PLUGIN_ROOT}/scripts/rebuild_registries.py" --check
 ## Шаг 2. Что менялось руками
 
 ```bash
-git status --short -- $(python3 -c "import json;c=json.load(open('.claude/doc-config.json'));print(' '.join([c['docs_dir']]+[':(glob)'+(r['glob'] if isinstance(r,dict) else r) for r in c.get('extra_roots',[])]))")
+git status --short -- $(python3 -c "import json;c=json.load(open('.opencode/doc-config.json'));print(' '.join([c['docs_dir']]+[':(glob)'+(r['glob'] if isinstance(r,dict) else r) for r in c.get('extra_roots',[])]))")
 ```
 
 Покажи изменённые и новые документы.
@@ -34,7 +33,7 @@ git status --short -- $(python3 -c "import json;c=json.load(open('.claude/doc-co
 ## Шаг 4. Пересобери
 
 ```bash
-python3 "${CLAUDE_PLUGIN_ROOT}/scripts/rebuild_registries.py"
+python3 "${DOCSYS_HOME}/scripts/rebuild_registries.py"
 ```
 
 ## Итог

@@ -12,7 +12,7 @@
 - [x] T6. `on-doc-edit.sh`: фоновая выгрузка и сообщение о провале (R13–R14).
 - [x] T7. `tests/fake_drive.py` + `tests/test_publish.py`; шаг в CI.
 - [x] T8. `/doc-publish` (команда), `SKILL.md`, `README.md`, `doc-init.md`
-  (раздел `publish` и настройка общего диска), `CLAUDE.md` (команда тестов).
+  (раздел `publish` и настройка общего диска), `AGENTS.md` (команда тестов).
 - [x] T9. Регрессия: без `publish` — побайтово на narta и study_mcp; проверки
   репозитория.
 - [x] T10. Версия 0.3.1, `CHANGELOG.md`.

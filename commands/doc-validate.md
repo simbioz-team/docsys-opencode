@@ -1,6 +1,5 @@
 ---
 description: Прогнать проверки документации и разобрать находки
-disable-model-invocation: true
 ---
 
 Проверь документацию.
@@ -8,7 +7,7 @@ disable-model-invocation: true
 ## Шаг 1. Прогон
 
 ```bash
-python3 "${CLAUDE_PLUGIN_ROOT}/scripts/check_docs.py"
+python3 "${DOCSYS_HOME}/scripts/check_docs.py"
 ```
 
 Одна проверка вместо всех: `--only frontmatter|registries|status|links|freshness`.
@@ -18,7 +17,7 @@ python3 "${CLAUDE_PLUGIN_ROOT}/scripts/check_docs.py"
 
 | Проверка | Что означает находка | Что делать |
 |---|---|---|
-| `frontmatter` | значение поля вне словаря, битая дата, документ не там, где предписано типу, остался плейсхолдер шаблона | привести значение к словарю из `.claude/doc-config.json`, перенести файл или заполнить шаблон |
+| `frontmatter` | значение поля вне словаря, битая дата, документ не там, где предписано типу, остался плейсхолдер шаблона | привести значение к словарю из `.opencode/doc-config.json`, перенести файл или заполнить шаблон |
 | `registries` | реестры разошлись с документами | `rebuild_registries.py` |
 | `status` | статус в теле (`## Status` или строка `- **status:**`) ≠ frontmatter, либо active ссылается на draft или мёртвое, в том числе между `docs/` и `specs/` | строку статуса в теле убрать — статус живёт во frontmatter; ссылку — на активный источник или снять |
 | `links` | ссылка не открывается | поправить путь, снять ссылку или закрыть hatch'ем с причиной |

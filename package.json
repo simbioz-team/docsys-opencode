@@ -1,0 +1,31 @@
+{
+  "name": "docsys-opencode",
+  "version": "0.4.0",
+  "description": "Docsys for OpenCode: metadata contract, INDEX.md and TAGS.md registries, deterministic rebuild, five documentation checks and Google Drive export.",
+  "type": "module",
+  "license": "MIT",
+  "exports": {
+    ".": "./src/server.ts"
+  },
+  "files": [
+    "src",
+    "commands",
+    "scripts/*.py",
+    "scripts/*.sh",
+    "skills",
+    "templates",
+    "README.md",
+    "CHANGELOG.md"
+  ],
+  "dependencies": {
+    "@opencode/plugin": "^2.5.1"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "typescript": "^5.7.0"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "python3 -m unittest discover -s tests -v"
+  }
+}

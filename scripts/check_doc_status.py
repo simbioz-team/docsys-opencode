@@ -62,7 +62,7 @@ KNOWN_STATUSES: frozenset[str] = frozenset(
     {"draft", "active", "deprecated", "superseded", "archived"}
 )
 
-#: Значения `tier` (CLAUDE.md, раздел языковой политики; критерий — doc-new §1.5).
+#: Значения `tier` (AGENTS.md; критерий — doc-new, шаг 3).
 KNOWN_TIERS: frozenset[str] = frozenset({"foundation", "feature", "feature-derived"})
 
 #: Статусы, при которых ADR обязан объявить tier. Мёртвые решения не обязаны.
@@ -411,7 +411,7 @@ def check_file(path: Path, docs_root: Path, repo_root: Path) -> list[Violation]:
                     message=(
                         "ADR со статусом " + str(meta.status) + " обязан объявить "
                         "`tier: foundation|feature|feature-derived`. Критерий — три теста P "
-                        "в .claude/commands/doc-new.md §1.5: стабильность годами, "
+                        "в .opencode/commands/doc-new.md, шаг 3: стабильность годами, "
                         "применимость к любой фиче, норма а не описание сделанного."
                     ),
                 )

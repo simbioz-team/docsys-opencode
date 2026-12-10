@@ -1,14 +1,20 @@
 #!/usr/bin/env bash
-# PostToolUse: Edit|Write|NotebookEdit
+# execute.after: Edit|Write|Patch
 # Правка документа — под docs/ или по шаблону extra_roots — пересобрать реестры
 # и, если настроен раздел publish, выгрузить документ в Drive в фоне.
 #
 # Автоматически, а не напоминанием: сборка детерминирована и быстрая, а реестр,
 # который обновляют по памяти, рано или поздно расходится с документами.
 #
-# No-op, если в проекте нет .claude/doc-config.json: плагин обязан молчать
+# No-op, если в проекте нет .opencode/doc-config.json: плагин обязан молчать
 # там, где систему документации не разворачивали.
 set -uo pipefail
+
+# Корень плагина: DOCSYS_HOME задаёт плагин/CI, иначе выводим из места скрипта.
+# Внутри плагина скрипт лежит вне проверяемого репозитория, поэтому это не
+# корень проекта, а каталог с scripts/, templates/ и commands/.
+PLUGIN="${DOCSYS_HOME:-}"
+[ -n "$PLUGIN" ] || PLUGIN="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 
 INPUT=$(cat)
 # По строке на поле, а не через пробел: в пути документа пробел допустим,
@@ -28,18 +34,18 @@ WORK_DIR=$(printf '%s\n' "$FIELDS" | sed -n 2p)
 [ -z "$FILE_PATH" ] && exit 0
 case "$FILE_PATH" in *.md) ;; *) exit 0 ;; esac
 
-# cwd, а не CLAUDE_PROJECT_DIR: в worktree-сессии агент работает в своём дереве.
-ROOT="${WORK_DIR:-}"
-[ -z "$ROOT" ] && ROOT="${CLAUDE_PROJECT_DIR:-$PWD}"
-[ -f "$ROOT/.claude/doc-config.json" ] || exit 0
+# cwd, а не переменная окружения: в worktree-сессии агент работает в своём
+# дереве, и реестры должны собираться там же.
+ROOT="${WORK_DIR:-$PWD}"
+[ -f "$ROOT/.opencode/doc-config.json" ] || exit 0
 
 # Документ ли это: под docs_dir либо по шаблону extra_roots (`specs/*/spec.md`),
 # и не в exclude.
 # Решает docs_lib — тот же разбор шаблонов, что у сборки реестров: два
 # разных разбора однажды разошлись бы, и хук молчал бы о правке спеки.
-IS_DOC=$(ROOT="$ROOT" FILE_PATH="$FILE_PATH" python3 -c "
+IS_DOC=$(ROOT="$ROOT" FILE_PATH="$FILE_PATH" PLUGIN="$PLUGIN" python3 -c "
 import os, sys
-sys.path.insert(0, os.path.join(os.environ.get('CLAUDE_PLUGIN_ROOT', ''), 'scripts'))
+sys.path.insert(0, os.path.join(os.environ['PLUGIN'], 'scripts'))
 import docs_lib as lib
 root = os.path.realpath(os.environ['ROOT'])
 cfg = lib.load_config(lib.pathlib.Path(root))
@@ -57,7 +63,7 @@ PUBLISH_REL=$(printf '%s\n' "$IS_DOC" | sed -n 2p)
 IS_DOC=$(printf '%s\n' "$IS_DOC" | sed -n 1p)
 [ -n "$IS_DOC" ] || exit 0
 
-OUT=$(cd "$ROOT" && python3 "${CLAUDE_PLUGIN_ROOT}/scripts/rebuild_registries.py" 2>&1)
+OUT=$(cd "$ROOT" && python3 "${PLUGIN}/scripts/rebuild_registries.py" 2>&1)
 case "$OUT" in
   *перестроено*) echo "$OUT" ;;   # в контекст попадёт только факт пересборки
 esac
@@ -77,6 +83,6 @@ fi
 # В фоне и без ожидания: сеть не должна держать агента. Нет входа в Google —
 # publish.py выходит молча, итог не пишет.
 LOG="${GIT_DIR:-${TMPDIR:-/tmp}}/docsys-publish.log"
-(cd "$ROOT" && nohup python3 "${CLAUDE_PLUGIN_ROOT}/scripts/publish.py" \
+(cd "$ROOT" && nohup python3 "${PLUGIN}/scripts/publish.py" \
    --path "$PUBLISH_REL" >> "$LOG" 2>&1 &) >/dev/null 2>&1
 exit 0

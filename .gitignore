@@ -1,6 +1,9 @@
-.claude/worktrees/
-.claude/settings.local.json
-CLAUDE.local.md
+node_modules/
 __pycache__/
 *.pyc
-.claude/logs/
+
+# Локальный указатель на плагин, который пишет /doc-init.
+.opencode/docsys-home
+
+# Журналы и рабочие материалы инструментов.
+.opencode/logs/

@@ -1,10 +1,10 @@
-# docsys
+# docsys-opencode
 
-Система проектной документации для ИИ-агентов. Плагин Claude Code.
+Система проектной документации для ИИ-агентов. Плагин **OpenCode**.
 
-Выросла на корпусе в ~800 документов, где сплошное чтение не помещается ни в
-один контекст. Здесь — переносимое ядро, без специфики проекта, в котором
-система появилась.
+Это OpenCode-форк [docsys](https://github.com/simbioz-team/docsys). Логика
+проверок и реестров перенесена целиком; отличаются упаковка, пути и способ
+подключения. Клодовская версия остаётся в исходном репозитории.
 
 ## Зачем
 
@@ -19,23 +19,34 @@
 
 ## Установка
 
+```bash
+opencode plugin add github:simbioz-team/docsys-opencode
 ```
-/plugin marketplace add simbioz-team/docsys
-/plugin install docsys@docsys
+
+Или записью в `opencode.jsonc`:
+
+```jsonc
+{
+  "plugins": ["github:simbioz-team/docsys-opencode"]
+}
 ```
 
 Локально:
 
-```
-/plugin marketplace add /home/rustam/develop/simbioz_team/docsys
-/plugin install docsys@docsys
+```jsonc
+{
+  "plugins": ["/home/rustam/develop/simbioz_team/docsys-opencode"]
+}
 ```
 
 Затем в проекте:
 
-```
+```text
 /doc-init
 ```
+
+Плагин ставится в проект OpenCode. Глобальная установка тоже работает, но
+запись в проекте нужна, чтобы плагин увидели коллеги и CI.
 
 ## Команды
 
@@ -49,6 +60,9 @@
 | `/doc-validate` | прогнать проверки и разобрать находки |
 | `/doc-audit` | разобрать один документ на качество содержания |
 | `/doc-publish` | выгрузить документы в Google Drive для сотрудников без доступа к репозиторию |
+
+Команды регистрируются плагином из каталога `commands/`, а не копируются в
+проект: версия команд всегда совпадает с версией скриптов.
 
 ## Два реестра
 
@@ -88,9 +102,9 @@ python3 scripts/check_docs.py --strict   # свежесть тоже гейт
 | `links` | ссылка не открывается; ссылки в `specs/` проверяются, когда `specs` — доп. корень | да, с храповиком |
 | `freshness` | документ отстал от кода, который описывает | нет, отчёт |
 
-**Храповик ссылок** (`.claude/doc-links-baseline.json`): известные битые ссылки
-не блокируют работу, но множество может только сокращаться. Так живой проект с
-накопленным долгом ставится под проверку, не останавливая работу.
+**Храповик ссылок** (`.opencode/doc-links-baseline.json`): известные битые
+ссылки не блокируют работу, но множество может только сокращаться. Так живой
+проект с накопленным долгом ставится под проверку, не останавливая работу.
 
 **Свежесть** сравнивает дату последнего коммита в документ с датой последнего
 коммита в код из поля `related_code:`. Без этого поля документ для сверки
@@ -99,26 +113,32 @@ python3 scripts/check_docs.py --strict   # свежесть тоже гейт
 ## Проверки в CI
 
 В раннере CI плагина нет. Стандарт — неглубокий клон по тегу и `DOCSYS_HOME`
-на каталог плагина; `check.sh` из `/doc-init` берёт путь оттуда:
+на корень пакета; `check.sh` из `/doc-init` берёт путь оттуда:
 
 ```yaml
 - name: docsys
   run: |
-    git clone --depth 1 --branch docsys--v0.3.1 \
-      https://github.com/simbioz-team/docsys "$RUNNER_TEMP/docsys"
-    echo "DOCSYS_HOME=$RUNNER_TEMP/docsys/plugins/docsys" >> "$GITHUB_ENV"
+    git clone --depth 1 --branch v0.4.0 \
+      https://github.com/simbioz-team/docsys-opencode "$RUNNER_TEMP/docsys-opencode"
+    echo "DOCSYS_HOME=$RUNNER_TEMP/docsys-opencode" >> "$GITHUB_ENV"
 ```
 
 Версию тега держат той же, что у разработчиков. Не копия `scripts/` в проект —
 она молча отстанет; не сабмодуль — трение у каждого ради одного шага CI.
 
+Локально `check.sh` читает путь из `.opencode/docsys-home`. Этот файл пишет
+`/doc-init`; в git он не нужен — это путь конкретной машины.
+
 ## Хук
 
-`PostToolUse` на правку `*.md` под `docs/` или по шаблону `extra_roots`
-пересобирает реестры автоматически. Правка `plan.md` рядом со спекой — нет: это
-не документ. Файл из `exclude` (журнал, рабочие материалы) — тоже нет.
-Молчит, если в проекте нет `.claude/doc-config.json`: плагин не навязывается
-там, где систему не разворачивали.
+`execute.after` на правку `edit | write | patch` пересобирает реестры
+автоматически. Правка `plan.md` рядом со спекой — нет: это не документ. Файл из
+`exclude` (журнал, рабочие материалы) — тоже нет. Молчит, если в проекте нет
+`.opencode/doc-config.json`: плагин не навязывается там, где систему не
+разворачивали.
+
+Корень берётся из каталога сессии (`session.location.directory`), поэтому в
+worktree-сессии реестры собираются в worktree, а не в основном checkout.
 
 Если настроена выгрузка (`publish`), тот же хук выгружает правленый документ
 в Google Drive — в фоне, не задерживая агента. О провале сообщает при
@@ -144,9 +164,9 @@ python3 scripts/check_docs.py --strict   # свежесть тоже гейт
 
 ## Конфиг
 
-`.claude/doc-config.json` — JSON, а не YAML, как было в первой версии.
-Причина: YAML не в стандартной библиотеке, а PyYAML пришлось бы ставить в каждый
-проект и в каждый CI. Пример — в `/doc-init`.
+`.opencode/doc-config.json` — JSON, а не YAML. Причина: YAML не в стандартной
+библиотеке, а PyYAML пришлось бы ставить в каждый проект и в каждый CI. Пример —
+в `/doc-init`.
 
 ## Несколько корней
 
@@ -161,25 +181,40 @@ python3 scripts/check_docs.py --strict   # свежесть тоже гейт
 Корень — шаблон файлов, а не каталог: `plan.md` и `tasks.md` рядом со спекой
 остаются рабочими материалами. Без `extra_roots` поведение прежнее.
 
-## Связь с muagba-pro
+## Связь с muagba-opencode
 
-Независимы, но стыкуются: шаблон [muagba-pro](../muagba-pro) уже несёт
-`docs/INDEX.md` и `docs/TAGS.md`, а его `.claude/check.sh` — то место, куда
+Независимы, но стыкуются: шаблон
+[muagba-opencode](https://github.com/simbioz-team/muagba-opencode) уже несёт
+`docs/INDEX.md` и `docs/TAGS.md`, а его `.opencode/check.sh` — то место, куда
 `/doc-init` добавляет строку с `check_docs.py`.
 
 ## Требования
 
-`bash`, `git`, `python3`. Ничего больше. Выгрузка в Drive — тоже: HTTP через
-стандартную библиотеку.
+`bash`, `git`, `python3`. Для самого плагина — Node/Bun, который даёт OpenCode.
+Выгрузка в Drive — тоже без зависимостей: HTTP через стандартную библиотеку.
 
 ## Тесты
 
 ```bash
 python3 -m unittest discover -s tests -v
+npx tsc --noEmit
 ```
 
 Выгрузка проверяется на поддельном Drive (`tests/fake_drive.py`) — локальном
 HTTP-сервере с тем подмножеством API, которым пользуется плагин.
+
+## Миграция с клодовской версии
+
+Версия `0.4.0` ломающая:
+
+- конфиг переехал из `.claude/doc-config.json` в `.opencode/doc-config.json`;
+- baseline ссылок и настройки свежести — тоже в `.opencode/`;
+- команды больше не лежат в `.claude/commands/`, их регистрирует плагин;
+- хук — не `PostToolUse`, а `execute.after`;
+- установка — через `opencode plugin add`, а не marketplace Claude Code.
+
+Порядок: перенести `.opencode/doc-config.json` и baseline, убрать старые
+`.claude/commands`, запустить `/doc-init` заново и проверить `check.sh`.
 
 ## Что сознательно не вошло
 

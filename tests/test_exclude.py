@@ -11,7 +11,7 @@ import tempfile
 import unittest
 
 HERE = pathlib.Path(__file__).resolve().parent
-PLUGIN = HERE.parent / "plugins" / "docsys"
+PLUGIN = HERE.parent
 sys.path.insert(0, str(PLUGIN / "scripts"))
 
 import docs_lib as lib  # noqa: E402
@@ -51,8 +51,8 @@ class HookSkipsExcluded(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
         self.root = pathlib.Path(self.tmp.name)
-        (self.root / ".claude").mkdir()
-        (self.root / ".claude" / "doc-config.json").write_text(json.dumps({
+        (self.root / ".opencode").mkdir()
+        (self.root / ".opencode" / "doc-config.json").write_text(json.dumps({
             "docs_dir": "docs",
             "types": [{"name": "overview", "template": "overview.md", "path": "docs/notes/{slug}.md"}],
             "exclude": ["docs/INDEX.md", "docs/TAGS.md", "docs/journal/**"],
@@ -67,7 +67,7 @@ class HookSkipsExcluded(unittest.TestCase):
 
     def hook(self, rel: str) -> None:
         payload = json.dumps({"tool_input": {"file_path": str(self.root / rel)}, "cwd": str(self.root)})
-        env = dict(os.environ, CLAUDE_PLUGIN_ROOT=str(PLUGIN))
+        env = dict(os.environ, DOCSYS_HOME=str(PLUGIN))
         subprocess.run(["bash", str(PLUGIN / "scripts" / "on-doc-edit.sh")],
                        input=payload, text=True, env=env, check=True, capture_output=True)
 
@@ -88,8 +88,8 @@ class StatusCheckSkipsExcluded(unittest.TestCase):
     def test_adr_template_not_checked(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = pathlib.Path(tmp)
-            (root / ".claude").mkdir()
-            (root / ".claude" / "doc-config.json").write_text(json.dumps({
+            (root / ".opencode").mkdir()
+            (root / ".opencode" / "doc-config.json").write_text(json.dumps({
                 "docs_dir": "docs",
                 "types": [{"name": "adr", "template": "adr.md",
                            "path": "docs/decisions/adr-{NNN}-{slug}.md"}],

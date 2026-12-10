@@ -128,13 +128,20 @@ python3 "${DOCSYS_HOME}/scripts/rebuild_registries.py"
 
 ## Шаг 4. Подключение к гейту
 
-Если в проекте есть `.opencode/check.sh` — добавь в него блок:
+Если в проекте есть `.opencode/check.sh` — добавь в него блок. Если
+`check_docs.py` там уже упомянут, не дублируй блок.
 
 ```bash
 # Проверка документации. DOCSYS_HOME задаёт CI;
 # локально — путь из .opencode/docsys-home, который пишет /doc-init.
 DOCSYS="${DOCSYS_HOME:-}"
 [ -n "$DOCSYS" ] || DOCSYS="$(cat .opencode/docsys-home 2>/dev/null || true)"
+# Плагин обновился — путь версии сменился. Ищем установленную копию.
+if [ -z "$DOCSYS" ] || [ ! -f "$DOCSYS/scripts/check_docs.py" ]; then
+  DOCSYS="$(find "${XDG_DATA_HOME:-$HOME/.local/share}/opencode" "$HOME/.config/opencode" \
+    -path '*/docsys-opencode*/scripts/check_docs.py' 2>/dev/null \
+    | sort -V | tail -1 | sed 's|/scripts/check_docs.py$||')"
+fi
 if [ -n "$DOCSYS" ] && [ -f "$DOCSYS/scripts/check_docs.py" ]; then
   python3 "$DOCSYS/scripts/check_docs.py" || exit 1
 else
@@ -143,10 +150,11 @@ else
 fi
 ```
 
-Запиши путь к плагину для локальных запусков check.sh:
+Запиши путь к плагину для локальных запусков check.sh — только если он
+известен:
 
 ```bash
-printf '%s\n' "$DOCSYS_HOME" > .opencode/docsys-home
+[ -n "$DOCSYS_HOME" ] && printf '%s\n' "$DOCSYS_HOME" > .opencode/docsys-home
 ```
 
 Почему не пропустить проверку молча, когда плагина нет: проект её объявил,

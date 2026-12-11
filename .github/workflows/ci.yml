@@ -35,9 +35,9 @@ jobs:
           echo "python: ок"
 
       # Выгрузка в Drive — на поддельном сервере из tests/fake_drive.py:
-      # сети и токенов CI не нужно.
+      # сети и токенов CI не нужно. Плюс тесты автоустановки docs-home.
       - name: Тесты
-        run: python3 -m unittest discover -s tests -v
+        run: npm test
 
       - name: Валидность JSON
         run: |

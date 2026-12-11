@@ -2,7 +2,7 @@ import { Plugin } from "@opencode/plugin"
 import { join } from "node:path"
 import { appendText, runScript, toolPaths } from "./adapter.js"
 import { loadCommands, loadDocSystemSkill, renderCommand } from "./commands.js"
-import { hasConfig, PLUGIN_ROOT } from "./config.js"
+import { ensureWorktreeInclude, hasConfig, PLUGIN_ROOT, writeDocsysHome } from "./config.js"
 
 type Queue = Map<string, Promise<void>>
 
@@ -10,6 +10,13 @@ export default Plugin.define({
   id: "docsys",
   async setup(ctx) {
     const pluginRoot = PLUGIN_ROOT
+
+    // Автономная установка: check.sh вне OpenCode читает путь из
+    // .opencode/docsys-home. Обновление плагина меняет путь в кэше, поэтому
+    // обновляем указатель при каждом старте. Без .opencode/doc-config.json
+    // ничего не пишем — плагин может стоять на проекте без docsys.
+    writeDocsysHome(ctx.location.directory, pluginRoot)
+    ensureWorktreeInclude(ctx.location.directory)
 
     // Дочерние shell-процессы — команды, гейты, скрипты — видят, где лежит
     // плагин. Это же значение /doc-init записывает в .opencode/docsys-home

@@ -44,6 +44,11 @@ class CommandContract(unittest.TestCase):
                 for pattern in patterns:
                     self.assertNotIn(pattern, text, f"{path}: {pattern}")
 
+    def test_doc_init_mentions_worktree_include(self):
+        text = (ROOT / "commands" / "doc-init.md").read_text(encoding="utf-8")
+        self.assertIn(".worktreeinclude", text)
+        self.assertIn(".opencode/docsys-home", text)
+
 
 class ConfigPath(unittest.TestCase):
     def test_config_rel(self):

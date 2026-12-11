@@ -118,7 +118,7 @@ python3 scripts/check_docs.py --strict   # свежесть тоже гейт
 ```yaml
 - name: docsys
   run: |
-    git clone --depth 1 --branch v0.4.0 \
+    git clone --depth 1 --branch v0.4.3 \
       https://github.com/simbioz-team/docsys-opencode "$RUNNER_TEMP/docsys-opencode"
     echo "DOCSYS_HOME=$RUNNER_TEMP/docsys-opencode" >> "$GITHUB_ENV"
 ```
@@ -126,8 +126,10 @@ python3 scripts/check_docs.py --strict   # свежесть тоже гейт
 Версию тега держат той же, что у разработчиков. Не копия `scripts/` в проект —
 она молча отстанет; не сабмодуль — трение у каждого ради одного шага CI.
 
-Локально `check.sh` читает путь из `.opencode/docsys-home`. Этот файл пишет
-`/doc-init`; в git он не нужен — это путь конкретной машины.
+Локально `check.sh` читает путь из `.opencode/docsys-home`. Плагин обновляет
+его при старте, `/doc-init` тоже пишет; в git он не нужен — это путь
+конкретной машины. Если в проекте есть `.worktreeinclude`, плагин добавляет
+туда эту строку, чтобы указатель попал и в рабочее дерево агента.
 
 ## Хук
 

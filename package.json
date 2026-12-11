@@ -1,6 +1,6 @@
 {
   "name": "docsys-opencode",
-  "version": "0.4.3",
+  "version": "0.4.4",
   "description": "Docsys for OpenCode: metadata contract, INDEX.md and TAGS.md registries, deterministic rebuild, five documentation checks and Google Drive export.",
   "type": "module",
   "license": "MIT",

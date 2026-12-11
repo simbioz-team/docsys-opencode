@@ -118,13 +118,19 @@ python3 scripts/check_docs.py --strict   # свежесть тоже гейт
 ```yaml
 - name: docsys
   run: |
-    git clone --depth 1 --branch v0.4.3 \
+    git clone --depth 1 --branch v0.4.4 \
       https://github.com/simbioz-team/docsys-opencode "$RUNNER_TEMP/docsys-opencode"
     echo "DOCSYS_HOME=$RUNNER_TEMP/docsys-opencode" >> "$GITHUB_ENV"
 ```
 
 Версию тега держат той же, что у разработчиков. Не копия `scripts/` в проект —
 она молча отстанет; не сабмодуль — трение у каждого ради одного шага CI.
+
+**main — выпущенное состояние.** Проекты, поставившие плагин по `#main`,
+получают ровно то, что выпущено: ветка указывает на коммит с тегом
+`v<version>` из `package.json`. Это проверяет `scripts/release_check.py` — и
+локально, и в CI (`job release-guard` на push в main). Коммит после тега
+роняет проверку: поднимай `version`, дописывай `CHANGELOG.md`, ставь тег.
 
 Локально `check.sh` читает путь из `.opencode/docsys-home`. Плагин обновляет
 его при старте, `/doc-init` тоже пишет; в git он не нужен — это путь

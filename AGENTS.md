@@ -41,7 +41,7 @@ OpenCode-форк docsys. Прикладного кода нет: плагин, 
 python3 -m py_compile scripts/*.py
 bash -n scripts/*.sh
 python3 -c "import json,glob;[json.load(open(f)) for f in glob.glob('**/*.json',recursive=True)]"
-python3 -m unittest discover -s tests
+npm test
 npx tsc --noEmit
 ```
 
